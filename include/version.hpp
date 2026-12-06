@@ -1,3 +1,3 @@
 #pragma once
 
-#define BANNER_VERSION "1.3.5"
+#define BANNER_VERSION "1.4.0"

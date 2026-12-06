@@ -33,15 +33,17 @@ const bool parse_value(const std::string& line, const std::string& var, std::str
 
 void banner::release_info(std::string& os_release, std::string& os_commit) {
 
-	std::string release(xstr(RELEASE_NAME));
-
+	std::string release;
+#ifdef RELEASE_NAME
+	release = xstr(RELEASE_NAME);
 	trim_quotes(release);
+#endif
 
 	if ( !release.empty())
 		os_release = release;
 
 	if ( std::filesystem::exists("/etc/openwrt_release"))
-		if ( std::ifstream ifs("/etc/openwrt_release"); ifs && ifs.is_open() && !ifs.fail() && ifs.good() && !ifs.eof()) {
+		if ( std::ifstream ifs("/etc/openwrt_release"); ifs) {
 
 			std::string s;
 			while ( std::getline(ifs, s)) {
@@ -50,8 +52,6 @@ void banner::release_info(std::string& os_release, std::string& os_commit) {
 					parse_value(s, "DISTRIB_RELEASE", os_release);
 				parse_value(s, "DISTRIB_REVISION", os_commit);
 			}
-
-			ifs.close();
 		}
 
 	if ( release.empty() && os_release.empty())

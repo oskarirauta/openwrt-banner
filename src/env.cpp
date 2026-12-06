@@ -2,12 +2,18 @@
 #include <fstream>
 #include <filesystem>
 #include <unistd.h>
+#include <pwd.h>
 
 #include "env.hpp"
 
 const std::string banner::username(void) {
-	const char* login = ::getlogin();	// may be null without a controlling tty
-	return login ? std::string(login) : "";
+	if ( const char* login = ::getlogin())
+		return std::string(login);
+	// no controlling tty (motd/pipe context): fall back to the uid database
+	if ( struct passwd* pw = ::getpwuid(::getuid()))
+		if ( pw -> pw_name )
+			return std::string(pw -> pw_name);
+	return "";
 }
 
 const bool banner::root_password_is_empty(void) {
@@ -18,14 +24,12 @@ const bool banner::root_password_is_empty(void) {
 	bool res = false;
 
         if ( std::filesystem::exists("/etc/shadow"))
-                if ( std::ifstream ifs("/etc/shadow"); ifs && ifs.is_open() && !ifs.fail() && ifs.good() && !ifs.eof()) {
+                if ( std::ifstream ifs("/etc/shadow"); ifs) {
 
 			std::string s;
 			while ( std::getline(ifs, s))
 				if ( s.size() >= 6 && s.rfind("root::", 0 ) == 0 )
 					res = true;
-
-			ifs.close();
 		}
 
 	return res;

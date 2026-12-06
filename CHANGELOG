@@ -7,3 +7,12 @@
  - update cmdparser submodule
  - update workflows
  - update README.md
+
+1.4.0
+ - --variant label, inline ■ badge or separator fallback
+ - subtitle spread layout with right inset
+ - --classic flag wired, --file conflicts rejected
+ - --list generated from built-in names
+ - measured separator widths, no hardcoded size tables
+ - username fallback via getpwuid, CLI errors to stderr
+ - builds without -DRELEASE_NAME

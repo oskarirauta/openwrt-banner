@@ -28,13 +28,11 @@ std::string banner::failsafe_msg(void) {
 	std::string msg;
 
 	if ( std::filesystem::exists("/etc/banner.failsafe"))
-		if ( std::ifstream ifs("/etc/banner.failsafe"); ifs && ifs.is_open() && !ifs.fail() && ifs.good() && !ifs.eof()) {
+		if ( std::ifstream ifs("/etc/banner.failsafe"); ifs) {
 
 			std::string s;
 			while ( std::getline(ifs, s))
 				msg += ( msg.empty() ? "" : "\n" ) + s;
-
-			ifs.close();
 		}
 
 	return msg.empty() ? default_failsafe_msg() : msg;
